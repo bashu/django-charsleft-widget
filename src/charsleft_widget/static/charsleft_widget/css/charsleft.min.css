@@ -1,1 +1,1 @@
-.charsleft{position:relative}.charsleft .count{display:block;font-weight:bold;font-size:13px}
+.charsleft{position:relative}.charsleft .count{display:block;font-weight:700;font-size:13px}.charsleft.charsleft-overflow .count{color:#ba2121}

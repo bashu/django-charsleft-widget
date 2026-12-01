@@ -1,6 +1,19 @@
 Changes
 -------
 
+Unreleased
+~~~~~~~~~~
+
+* Fixed silent data loss: when a field was rendered with text longer than
+  its ``maxlength`` (for example, after the field's ``max_length`` was
+  lowered), the script cut the text down as soon as the page loaded, and
+  saving the form stored the shortened text. The script no longer changes
+  the field's value: the count goes negative and the widget gets the
+  ``charsleft-overflow`` class, which the bundled stylesheet shows in red.
+  Over-long values are rejected by the form's ``max_length`` validation.
+* Added a ``just minify`` recipe to rebuild ``charsleft.min.js`` and
+  ``charsleft.min.css``.
+
 2.0.0 (2026-11-14)
 ~~~~~~~~~~~~~~~~~~
 

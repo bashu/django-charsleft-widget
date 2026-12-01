@@ -1,24 +1,24 @@
 (() => {
     "use strict";
 
-    function charsleft(field, maxlength) {
-        // Split by Unicode code point, not UTF-16 code unit, so a surrogate
-        // pair (emoji, astral characters) is never cut in half - this also
-        // matches how Django's max_length validates (Python len() counts
-        // code points too).
-        const chars = Array.from(field.value);
-        if (chars.length > maxlength) {
-            field.value = chars.slice(0, maxlength).join("");
-            return 0;
-        }
-        return maxlength - chars.length;
+    function countCharsLeft(field, maxlength) {
+        // Count Unicode code points, not UTF-16 code units, so an emoji or
+        // other astral character counts as one - the way Django's max_length
+        // validates (Python len() counts code points too). The result goes
+        // negative when the text is too long: the field is never shortened
+        // here, rejecting an over-long value is the form validation's job.
+        return maxlength - Array.from(field.value).length;
     }
 
-    function updateCount(field, maxlength) {
-        const current = field.parentNode.querySelector(".current");
+    function updateCount(container, field, maxlength) {
+        const charsLeft = countCharsLeft(field, maxlength);
+
+        const current = container.querySelector(".current");
         if (current) {
-            current.textContent = charsleft(field, maxlength);
+            current.textContent = charsLeft;
         }
+
+        container.classList.toggle("charsleft-overflow", charsLeft < 0);
     }
 
     function addCharsleftHandlers(scope) {
@@ -42,13 +42,13 @@
 
             ["input", "change"].forEach((type) => {
                 field.addEventListener(type, () => {
-                    updateCount(field, maxlength);
+                    updateCount(container, field, maxlength);
                 });
             });
 
             // Re-sync immediately in case the browser restored a value
             // (bfcache, autofill) after the server-rendered count was baked in.
-            updateCount(field, maxlength);
+            updateCount(container, field, maxlength);
         });
     }
 
