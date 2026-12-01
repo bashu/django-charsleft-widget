@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from django import forms
 from django.core.management import call_command
 from django.forms import Textarea
 from django.forms.renderers import DjangoTemplates
@@ -67,10 +68,27 @@ def test_render(
     assertHTMLEqual(
         html,
         f'<div class="{expected_class}" data-charsleft-field="field" data-maxlength="{maxlength}">'  # noqa: E501
-        f'<textarea name="field" cols="40" rows="10" id="id_field" maxlength="{maxlength}">\n{expected_content}</textarea>'  # noqa: E501
-        f'<span class="count"><span class="current">{expected_current}</span> characters remaining</span>'  # noqa: E501
+        f'<textarea name="field" cols="40" rows="10" id="id_field" maxlength="{maxlength}" aria-describedby="id_field_charsleft">\n{expected_content}</textarea>'  # noqa: E501
+        f'<span class="count" id="id_field_charsleft"><span class="current">{expected_current}</span> characters remaining</span>'  # noqa: E501
         "</div>",
     )
+
+
+def test_render_without_id_has_no_counter_link() -> None:
+    html = CharsLeftArea().render("field", "test", {"maxlength": 10})
+
+    assert " id=" not in html
+    assert "aria-describedby" not in html
+
+
+def test_render_in_form_keeps_help_text_link() -> None:
+    class Form(forms.Form):
+        field = forms.CharField(max_length=10, help_text="Help", widget=CharsLeftArea)
+
+    html = f"{Form()['field']}"
+
+    assert 'aria-describedby="id_field_helptext id_field_charsleft"' in html
+    assert 'id="id_field_charsleft"' in html
 
 
 def test_render_without_maxlength_is_plain_textarea() -> None:
@@ -131,11 +149,11 @@ def test_render_uses_project_template_override(
     template_path = tmp_path / "charsleft_widget" / "textarea.html"
     template_path.parent.mkdir()
     template_path.write_text(
-        "{{ widget.name }}={{ widget.value }}/{{ widget.chars_left }}",
+        "{{ widget.name }}={{ widget.value }}/{{ widget.chars_left }}/{{ widget.counter_id }}",  # noqa: E501
     )
     settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
     settings.FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
-    html = CharsLeftArea().render("field", "test", {"maxlength": 10})
+    html = CharsLeftArea().render("field", "test", {"id": "id_field", "maxlength": 10})
 
-    assert html == "field=test/6"
+    assert html == "field=test/6/id_field_charsleft"

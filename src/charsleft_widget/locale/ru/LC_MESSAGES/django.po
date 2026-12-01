@@ -21,4 +21,4 @@ msgstr ""
 #: templates/charsleft_widget/textarea.html:9
 #, python-format
 msgid "<span class=\"current\">%(current)s</span> characters remaining"
-msgstr "Осталось <span class=\"current\">%(current)s</span> знаков"
+msgstr "Осталось символов: <span class=\"current\">%(current)s</span>"

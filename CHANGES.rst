@@ -13,11 +13,20 @@ Unreleased
 * The server now adds the ``charsleft-overflow`` class to a widget whose
   initial text is already over the limit, so it is marked even before the
   script runs or without JavaScript.
+* Screen readers now read the counter with the field: when the textarea has
+  an ``id``, the counter gets the id ``<id>_charsleft`` and the textarea's
+  ``aria-describedby`` points to it, after the help text and error ids
+  Django adds.
+* Fixed the Russian counter text: ``Осталось N знаков`` did not agree with
+  the number (``Осталось 1 знаков``); it now reads ``Осталось символов: N``,
+  whose wording does not depend on the number. The script updates only the
+  number while typing, so translations should use such wording too.
 * **Backwards incompatible** for projects that override
   ``charsleft_widget/textarea.html``: the template now gets Django's
   standard widget context, where ``widget`` is a dict with ``name``,
   ``value``, ``attrs`` and so on, plus ``widget.chars_left`` (characters
-  left as a number, or ``None`` without a ``maxlength``), instead of the
+  left as a number, or ``None`` without a ``maxlength``) and
+  ``widget.counter_id`` (the counter's id, or ``None``), instead of the
   already rendered textarea; ``name``, ``maxlength`` and ``current`` are
   gone. Render the textarea by including Django's template, as the shipped
   template does:
@@ -32,7 +41,7 @@ Unreleased
         {# No whitespace between the tags, and no spaceless: it would also strip a whitespace-only value. #}
         <div class="charsleft{% if widget.chars_left < 0 %} charsleft-overflow{% endif %}"
              data-charsleft-field="{{ widget.name }}"
-             data-maxlength="{{ widget.attrs.maxlength|unlocalize }}">{% include "django/forms/widgets/textarea.html" %}<span class="count">{% blocktranslate with current=widget.chars_left|unlocalize %}<span class="current">{{ current }}</span> characters remaining{% endblocktranslate %}</span></div>
+             data-maxlength="{{ widget.attrs.maxlength|unlocalize }}">{% include "django/forms/widgets/textarea.html" %}<span class="count"{% if widget.counter_id %} id="{{ widget.counter_id }}"{% endif %}>{% blocktranslate with current=widget.chars_left|unlocalize %}<span class="current">{{ current }}</span> characters remaining{% endblocktranslate %}</span></div>
       {% endif %}
 
 * Fixed silent data loss: when a field was rendered with text longer than
