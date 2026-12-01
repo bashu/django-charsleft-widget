@@ -18,7 +18,7 @@ msgstr ""
 "%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 1.5.4\n"
 
-#: templates/charsleft_widget/textarea.html:1
+#: templates/charsleft_widget/textarea.html:9
 #, python-format
 msgid "<span class=\"current\">%(current)s</span> characters remaining"
 msgstr "Осталось <span class=\"current\">%(current)s</span> знаков"
