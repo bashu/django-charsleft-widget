@@ -1,8 +1,8 @@
 Changes
 -------
 
-Unreleased
-~~~~~~~~~~
+3.0.0 (2026-12-02)
+~~~~~~~~~~~~~~~~~~
 
 * Fixed a crash on startup with ``ManifestStaticFilesStorage`` and
   ``DEBUG = False`` before ``collectstatic`` had run: the widget no longer

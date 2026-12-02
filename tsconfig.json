@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "types": [],
+    "rootDir": "src/charsleft_widget/static/charsleft_widget/ts",
+    "outDir": "src/charsleft_widget/static/charsleft_widget/js"
+  },
+  "include": ["src/charsleft_widget/static/charsleft_widget/ts/*.ts"]
+}

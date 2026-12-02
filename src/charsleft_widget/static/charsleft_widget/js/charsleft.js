@@ -1,6 +1,7 @@
+"use strict";
+// js/charsleft.js is compiled from ts/charsleft.ts: edit the TypeScript and
+// run `just tsc`; do not edit the generated JavaScript by hand.
 (() => {
-    "use strict";
-
     function countCharsLeft(field, maxlength) {
         // Count Unicode code points, not UTF-16 code units, so an emoji or
         // other astral character counts as one - the way Django's max_length
@@ -9,61 +10,54 @@
         // here, rejecting an over-long value is the form validation's job.
         return maxlength - Array.from(field.value).length;
     }
-
     function updateCount(container, field, maxlength) {
         const charsLeft = countCharsLeft(field, maxlength);
-
         const current = container.querySelector(".current");
         if (current) {
-            current.textContent = charsLeft;
+            current.textContent = `${charsLeft}`;
         }
-
         container.classList.toggle("charsleft-overflow", charsLeft < 0);
     }
-
     function addCharsleftHandlers(scope) {
         const containers = Array.from(scope.querySelectorAll(".charsleft"));
-        if (scope.matches && scope.matches(".charsleft")) {
+        if (scope instanceof HTMLElement && scope.matches(".charsleft")) {
             containers.push(scope);
         }
-
         containers.forEach((container) => {
             if (container.dataset.charsleftBound) {
                 return;
             }
             container.dataset.charsleftBound = "true";
-
-            const name = container.getAttribute("data-charsleft-field");
-            const maxlength = parseInt(container.getAttribute("data-maxlength"), 10);
+            const name = container.dataset.charsleftField;
+            const maxlength = parseInt(container.dataset.maxlength ?? "", 10);
+            if (Number.isNaN(maxlength)) {
+                return;
+            }
             const field = container.querySelector(`textarea[name='${name}']`);
             if (!field) {
                 return;
             }
-
             ["input", "change"].forEach((type) => {
                 field.addEventListener(type, () => {
                     updateCount(container, field, maxlength);
                 });
             });
-
             // Re-sync immediately in case the browser restored a value
             // (bfcache, autofill) after the server-rendered count was baked in.
             updateCount(container, field, maxlength);
         });
     }
-
     function ready(callback) {
         if (document.readyState === "loading") {
             document.addEventListener("DOMContentLoaded", callback);
-        } else {
+        }
+        else {
             callback();
         }
     }
-
     ready(() => {
         addCharsleftHandlers(document);
     });
-
     // Exposed so pages that inject markup after page load (formsets, ajax)
     // can (re)bind newly-added .charsleft widgets, e.g. window.charsleft(newRow).
     window.charsleft = addCharsleftHandlers;
