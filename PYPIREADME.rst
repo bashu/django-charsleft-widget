@@ -38,7 +38,16 @@ Add ``charsleft_widget`` to  ``INSTALLED_APPS``:
         'charsleft_widget',
     )
 
-and just include ``charsleft_widget`` templates
+The widget brings its own CSS and JS as form media, so render
+``{{ form.media }}`` in the template of any page that shows the form:
+
+.. code-block:: html+django
+
+    {{ form.media }}
+    {{ form }}
+
+If the page does not render ``{{ form.media }}``, include the assets with the
+bundled templates instead:
 
 .. code-block:: html+django
 

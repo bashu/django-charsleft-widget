@@ -1,5 +1,10 @@
-{% load i18n %}
+{% load i18n l10n %}
 
-<div class="charsleft"
-     data-charsleft-field="{{ name }}"
-     data-maxlength="{{ maxlength }}">{{ widget }}<span class="count">{% blocktrans %}<span class="current">{{ current }}</span> characters remaining{% endblocktrans %}</span></div>
+{% if widget.chars_left is None %}
+  {% include "django/forms/widgets/textarea.html" %}
+{% else %}
+  {# No whitespace between the tags, and no spaceless: it would also strip a whitespace-only value. #}
+  <div class="charsleft{% if widget.chars_left < 0 %} charsleft-overflow{% endif %}"
+       data-charsleft-field="{{ widget.name }}"
+       data-maxlength="{{ widget.attrs.maxlength|unlocalize }}">{% include "django/forms/widgets/textarea.html" %}<span class="count"{% if widget.counter_id %} id="{{ widget.counter_id }}"{% endif %}>{% blocktranslate with current=widget.chars_left|unlocalize %}<span class="current">{{ current }}</span> characters remaining{% endblocktranslate %}</span></div>
+{% endif %}

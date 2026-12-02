@@ -31,6 +31,18 @@ check: lint typecheck test
 build:
     uv build
 
+static := "src/charsleft_widget/static/charsleft_widget"
+
+# Rebuild the minified JS and CSS (needs the minify CLI: https://github.com/tdewolff/minify).
+minify:
+    minify -o {{ static }}/js/charsleft.min.js {{ static }}/js/charsleft.js
+    minify -o {{ static }}/css/charsleft.min.css {{ static }}/css/charsleft.css
+
+# Compile the TypeScript source to js/charsleft.js, then minify (needs tsc: https://www.typescriptlang.org).
+tsc:
+    tsc -p .
+    just minify
+
 # Remove build artifacts and caches.
 clean:
     rm -rf dist .pytest_cache .mypy_cache .ruff_cache .tox

@@ -1,5 +1,8 @@
 {% extends "site_base.html" %}
 
+{% block extra_head %}
+  {{ form.media }}
+{% endblock %}
 {% block content %}
   {{ form.as_p }}
 {% endblock %}

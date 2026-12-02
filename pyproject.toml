@@ -4,7 +4,7 @@ requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 
 [project]
 name = "django-charsleft-widget"
-version = "2.0.0"
+version = "3.0.0"
 description = "Custom widget that limits the number of characters that can be entered in a textarea field"
 license = "BSD-3-Clause"
 license-files = [ "LICENSE" ]
@@ -39,22 +39,23 @@ urls.homepage = "https://github.com/bashu/django-charsleft-widget/"
 
 [dependency-groups]
 dev = [
-  "coverage==7.17.2",
+  "coverage==7.17.5",
   "django-stubs[compatible-mypy]==6.1.2",
   "django-upgrade==1.33.0",
-  "djlint==1.49.10",
+  "djlint==1.54.2",
   "mypy==2.4.1",
   "pre-commit==4.7.0",
   "pytest==9.2.0",
   "pytest-django==4.14.0",
   "pytest-sugar==1.1.1",
-  "ruff==0.17.4",
+  "ruff==0.17.6",
 ]
 
 [tool.hatch]
 metadata.hooks.fancy-pypi-readme.content-type = "text/x-rst"
 metadata.hooks.fancy-pypi-readme.fragments = [ { path = "PYPIREADME.rst" }, { text = "\n" }, { path = "CHANGES.rst" } ]
 # Compiled translations are git-ignored, so they must be forced into the distributions.
+build.exclude = [ "src/charsleft_widget/static/charsleft_widget/ts" ]
 build.artifacts = [ "src/charsleft_widget/locale/**/*.mo" ]
 build.targets.wheel.packages = [ "src/charsleft_widget" ]
 build.targets.sdist.only-include = [ "src", "CHANGES.rst", "PYPIREADME.rst" ]

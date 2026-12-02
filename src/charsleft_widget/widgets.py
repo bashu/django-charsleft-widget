@@ -1,54 +1,52 @@
 from typing import Any
 
 from django import forms
-from django.contrib.staticfiles.storage import staticfiles_storage
-from django.forms.renderers import BaseRenderer
-from django.template.loader import render_to_string
-from django.utils.encoding import force_str
-from django.utils.safestring import SafeString
-from django.utils.safestring import mark_safe
 
 
 class MediaMixin:
+    # Relative paths: Django resolves them through the static files storage when the
+    # media is rendered. Resolving them here would run at import time and fail before
+    # ``collectstatic`` when manifest storage is used.
     class Media:  # pylint: disable=C1001
-        css = {
-            "screen": (
-                staticfiles_storage.url(
-                    "charsleft_widget/css/charsleft.min.css",
-                ),
-            ),
-        }
-        js = (staticfiles_storage.url("charsleft_widget/js/charsleft.min.js"),)
+        css = {"screen": ("charsleft_widget/css/charsleft.min.css",)}
+        js = ("charsleft_widget/js/charsleft.min.js",)
 
 
-class CharsLeftArea(forms.Textarea, MediaMixin):
-    def render(
+class CharsLeftArea(MediaMixin, forms.Textarea):
+    """Textarea that shows how many characters are left before its ``maxlength``."""
+
+    template_name = "charsleft_widget/textarea.html"
+
+    def get_context(
         self,
         name: str,
         value: Any,
-        attrs: dict[str, Any] | None = None,
-        renderer: BaseRenderer | None = None,
-    ) -> SafeString:
-        if value is None:
-            value = ""
+        attrs: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Add ``widget.chars_left`` and ``widget.counter_id`` to the widget context.
 
-        final_attrs = self.build_attrs(self.attrs, attrs)
+        ``chars_left`` is the number of characters left before ``maxlength``,
+        or ``None`` without a limit. ``counter_id`` is the counter element's id,
+        which the textarea's ``aria-describedby`` points to, or ``None`` without
+        a limit or without an id.
+        """
+        context = super().get_context(name, value, attrs)
+        widget = context["widget"]
+        widget_attrs = widget["attrs"]
 
-        maxlength = final_attrs.get("maxlength", False)
-        if maxlength is False:  # fallback to default widget
-            return super().render(name, value, attrs, renderer)
-
-        output = super().render(name, value, attrs, renderer)
-        # Widget.render() is required to return a SafeString; the template's own
-        # variables are still autoescaped by render_to_string().
-        return mark_safe(  # noqa: S308
-            render_to_string(
-                "charsleft_widget/textarea.html",
-                {
-                    "name": name,
-                    "widget": output,
-                    "maxlength": force_str(int(maxlength)),
-                    "current": force_str(int(maxlength) - len(value)),
-                },
-            ),
+        maxlength = widget_attrs.get("maxlength")
+        # len() counts code points, like Django's max_length validation does.
+        widget["chars_left"] = (
+            None if maxlength is None else int(maxlength) - len(widget["value"] or "")
         )
+
+        widget["counter_id"] = None
+        if maxlength is not None and (field_id := widget_attrs.get("id")):
+            widget["counter_id"] = f"{field_id}_charsleft"
+            # Keep ids Django already set (help text, errors) first.
+            described_by = widget_attrs.get("aria-describedby", "").split()
+            widget_attrs["aria-describedby"] = " ".join(
+                [*described_by, widget["counter_id"]],
+            )
+
+        return context
