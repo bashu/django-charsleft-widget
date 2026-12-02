@@ -1,9 +1,14 @@
 Changes
 -------
 
-Unreleased
-~~~~~~~~~~
+4.0.0 (2026-12-02)
+~~~~~~~~~~~~~~~~~~
 
+* Added the ``soft_limit`` option: ``CharsLeftArea(soft_limit=True)`` renders
+  the textarea without ``maxlength``, so the user can type or paste past the
+  limit; the counter goes negative and the form's ``max_length`` validation
+  rejects the text on submit. The template context gets ``widget.maxlength``,
+  the limit as a number in both modes.
 * Fixed text with line breaks failing ``max_length`` although it fitted:
   browsers count a line break as one character for ``maxlength`` and in the
   counter, but submit it as ``\r\n``, which Django counted as two. The
