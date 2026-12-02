@@ -1,6 +1,14 @@
 Changes
 -------
 
+Unreleased
+~~~~~~~~~~
+
+* With ``DEBUG = True`` the widget's form media now loads the readable
+  ``charsleft.js`` and ``charsleft.css`` instead of the minified files, which
+  are still used otherwise. The bundled ``charsleft_widget_js.html`` and
+  ``charsleft_widget_css.html`` templates keep loading the minified files.
+
 4.0.0 (2026-12-02)
 ~~~~~~~~~~~~~~~~~~
 

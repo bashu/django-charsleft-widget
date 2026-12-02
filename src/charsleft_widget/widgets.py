@@ -2,18 +2,24 @@ from collections.abc import Mapping
 from typing import Any
 
 from django import forms
+from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from django.utils.datastructures import MultiValueDict
 from django.utils.text import normalize_newlines
 
 
 class MediaMixin:
-    # Relative paths: Django resolves them through the static files storage when the
-    # media is rendered. Resolving them here would run at import time and fail before
-    # ``collectstatic`` when manifest storage is used.
-    class Media:  # pylint: disable=C1001
-        css = {"screen": ("charsleft_widget/css/charsleft.min.css",)}
-        js = ("charsleft_widget/js/charsleft.min.js",)
+    @property
+    def media(self) -> forms.Media:
+        # Read DEBUG on each access, not at import: readable files in development,
+        # minified ones otherwise. Relative paths: Django resolves them through the
+        # static files storage when the media is rendered. Resolving them here would
+        # fail before ``collectstatic`` when manifest storage is used.
+        suffix = "" if settings.DEBUG else ".min"
+        return forms.Media(
+            css={"screen": (f"charsleft_widget/css/charsleft{suffix}.css",)},
+            js=(f"charsleft_widget/js/charsleft{suffix}.js",),
+        )
 
 
 class CharsLeftArea(MediaMixin, forms.Textarea):
