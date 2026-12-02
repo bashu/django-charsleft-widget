@@ -1,6 +1,10 @@
+from collections.abc import Mapping
 from typing import Any
 
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
+from django.utils.datastructures import MultiValueDict
+from django.utils.text import normalize_newlines
 
 
 class MediaMixin:
@@ -16,6 +20,22 @@ class CharsLeftArea(MediaMixin, forms.Textarea):
     """Textarea that shows how many characters are left before its ``maxlength``."""
 
     template_name = "charsleft_widget/textarea.html"
+
+    def value_from_datadict(
+        self,
+        data: Mapping[str, Any],
+        files: MultiValueDict[str, UploadedFile],
+        name: str,
+    ) -> Any:
+        r"""Return the submitted value with ``\r\n`` and ``\r`` line breaks as ``\n``.
+
+        Browsers count a textarea line break as one character for ``maxlength``
+        but submit it as ``\r\n``, which ``max_length`` would count as two.
+        """
+        value = super().value_from_datadict(data, files, name)
+        if isinstance(value, str):
+            value = normalize_newlines(value)
+        return value
 
     def get_context(
         self,
@@ -35,9 +55,12 @@ class CharsLeftArea(MediaMixin, forms.Textarea):
         widget_attrs = widget["attrs"]
 
         maxlength = widget_attrs.get("maxlength")
-        # len() counts code points, like Django's max_length validation does.
+        # len() counts code points, like Django's max_length validation does; a line
+        # break counts once, as in the browser and in the submitted value.
         widget["chars_left"] = (
-            None if maxlength is None else int(maxlength) - len(widget["value"] or "")
+            None
+            if maxlength is None
+            else int(maxlength) - len(normalize_newlines(widget["value"] or ""))
         )
 
         widget["counter_id"] = None

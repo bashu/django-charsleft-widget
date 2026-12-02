@@ -157,3 +157,27 @@ def test_render_uses_project_template_override(
     html = CharsLeftArea().render("field", "test", {"id": "id_field", "maxlength": 10})
 
     assert html == "field=test/6/id_field_charsleft"
+
+
+class LimitForm(forms.Form):
+    field = forms.CharField(max_length=5, widget=CharsLeftArea)
+
+
+def test_line_break_at_limit_is_valid() -> None:
+    form = LimitForm({"field": "ab\r\ncd"})
+
+    assert form.is_valid()
+    assert form.cleaned_data["field"] == "ab\ncd"
+
+
+def test_line_break_over_limit_counts_once() -> None:
+    form = LimitForm({"field": "ab\r\ncde"})
+
+    assert not form.is_valid()
+    assert "(it has 6)" in form.errors["field"][0]
+
+
+def test_render_counts_line_break_once() -> None:
+    html = CharsLeftArea().render("field", "ab\r\ncd", {"maxlength": 10})
+
+    assert '<span class="current">5</span>' in html
