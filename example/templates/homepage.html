@@ -4,5 +4,14 @@
   {{ form.media }}
 {% endblock %}
 {% block content %}
-  {{ form.as_p }}
+  <div class="space-y-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    {% for field in form %}
+      <div class="space-y-2">
+        <label for="{{ field.id_for_label }}"
+               class="block text-sm font-medium text-slate-700">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}
