@@ -1,8 +1,8 @@
 Changes
 -------
 
-Unreleased
-~~~~~~~~~~
+5.0.0 (2026-12-15)
+~~~~~~~~~~~~~~~~~~
 
 * **Backwards incompatible**: the ``soft_limit`` option is gone and its
   behaviour is now the only one: the textarea is always rendered without
@@ -18,6 +18,14 @@ Unreleased
 * Fixed the counter not updating on any widget of the page when a field
   name, for example through a form prefix, contains a quote or a backslash:
   the script threw on the first such widget and bound none of the rest.
+* Fixed the counter in formset rows added after the page loaded by cloning
+  a template row, as the Django admin's "Add another" does for inlines: the
+  clone was taken for an already bound widget and its textarea was looked
+  up by the template's field name. The script now listens for edits on the
+  document instead of binding each textarea, so widgets added after page
+  load count without any call. ``window.charsleft(element)`` now only
+  re-syncs counters, for values set by a script. The script no longer sets
+  the ``data-charsleft-bound`` attribute.
 * With ``DEBUG = True`` the widget's form media now loads the readable
   ``charsleft.js`` and ``charsleft.css`` instead of the minified files, which
   are still used otherwise. The bundled ``charsleft_widget_js.html`` and

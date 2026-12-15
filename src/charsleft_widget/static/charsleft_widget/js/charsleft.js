@@ -10,7 +10,15 @@
         // here, rejecting an over-long value is the form validation's job.
         return maxlength - Array.from(field.value).length;
     }
-    function updateCount(container, field, maxlength) {
+    function updateCount(container) {
+        // The container's own textarea, not one looked up by
+        // data-charsleft-field: a cloned formset row renames the textarea but
+        // not the attribute.
+        const field = container.querySelector("textarea");
+        const maxlength = parseInt(container.dataset.maxlength ?? "", 10);
+        if (!field || Number.isNaN(maxlength)) {
+            return;
+        }
         const charsLeft = countCharsLeft(field, maxlength);
         const current = container.querySelector(".current");
         if (current) {
@@ -18,37 +26,23 @@
         }
         container.classList.toggle("charsleft-overflow", charsLeft < 0);
     }
-    function addCharsleftHandlers(scope) {
+    function refreshCounters(scope) {
         const containers = Array.from(scope.querySelectorAll(".charsleft"));
         if (scope instanceof HTMLElement && scope.matches(".charsleft")) {
             containers.push(scope);
         }
-        containers.forEach((container) => {
-            if (container.dataset.charsleftBound) {
-                return;
-            }
-            container.dataset.charsleftBound = "true";
-            const name = container.dataset.charsleftField;
-            const maxlength = parseInt(container.dataset.maxlength ?? "", 10);
-            if (Number.isNaN(maxlength)) {
-                return;
-            }
-            // Compare the property rather than build a selector from the name:
-            // a quote or backslash in a form prefix would break the selector.
-            const field = Array.from(container.querySelectorAll("textarea"))
-                .find((textarea) => textarea.name === name);
-            if (!field) {
-                return;
-            }
-            ["input", "change"].forEach((type) => {
-                field.addEventListener(type, () => {
-                    updateCount(container, field, maxlength);
-                });
-            });
-            // Re-sync immediately in case the browser restored a value
-            // (bfcache, autofill) after the server-rendered count was baked in.
-            updateCount(container, field, maxlength);
-        });
+        containers.forEach(updateCount);
+    }
+    function handleEdit(event) {
+        if (!(event.target instanceof HTMLTextAreaElement)) {
+            return;
+        }
+        // Only the textarea the counter counts: edits to any other textarea a
+        // project template puts in the container leave the counter alone.
+        const container = event.target.closest(".charsleft");
+        if (container && container.querySelector("textarea") === event.target) {
+            updateCount(container);
+        }
     }
     function ready(callback) {
         if (document.readyState === "loading") {
@@ -58,10 +52,15 @@
             callback();
         }
     }
+    // Listen on the document rather than on each textarea, so widgets added
+    // after page load (formset rows, ajax) count without being bound.
+    ["input", "change"].forEach((type) => document.addEventListener(type, handleEdit));
+    // Re-sync in case the browser restored a value (bfcache, autofill) after
+    // the server-rendered count was baked in.
     ready(() => {
-        addCharsleftHandlers(document);
+        refreshCounters(document);
     });
-    // Exposed so pages that inject markup after page load (formsets, ajax)
-    // can (re)bind newly-added .charsleft widgets, e.g. window.charsleft(newRow).
-    window.charsleft = addCharsleftHandlers;
+    // Exposed for pages that set a field's value from a script, which fires no
+    // input event, e.g. window.charsleft(row) after filling in a row.
+    window.charsleft = refreshCounters;
 })();

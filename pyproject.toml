@@ -54,8 +54,8 @@ dev = [
 [tool.hatch]
 metadata.hooks.fancy-pypi-readme.content-type = "text/x-rst"
 metadata.hooks.fancy-pypi-readme.fragments = [ { path = "PYPIREADME.rst" }, { text = "\n" }, { path = "CHANGES.rst" } ]
-# Compiled translations are git-ignored, so they must be forced into the distributions.
 build.exclude = [ "src/charsleft_widget/static/charsleft_widget/ts" ]
+# Compiled translations are git-ignored, so they must be forced into the distributions.
 build.artifacts = [ "src/charsleft_widget/locale/**/*.mo" ]
 build.targets.wheel.packages = [ "src/charsleft_widget" ]
 build.targets.sdist.only-include = [ "src", "CHANGES.rst", "PYPIREADME.rst" ]
