@@ -79,19 +79,20 @@ field's widget, for example:
 
         field = CharField(max_length=128, widget=CharsLeftArea)
 
-By default the textarea keeps its ``maxlength`` attribute, so the browser
-stops input at the limit and cuts pasted text to fit. Pass
-``soft_limit=True`` to let the user type past the limit instead: the counter
-goes negative and turns red, and the form rejects the text on submit:
+The textarea is rendered without the ``maxlength`` attribute, so the browser
+does not stop input or cut pasted text at the limit: past it the counter goes
+negative and turns red, and the field's ``max_length`` rejects the text on
+submit. The widget only shows the count; a limit given only through
+``attrs={"maxlength": ...}``, without ``max_length`` on the field, is not
+enforced.
 
-.. code-block:: python
+A project template overriding ``charsleft_widget/textarea.html`` reads the
+limit from ``widget.maxlength``; ``widget.attrs`` has no ``maxlength``.
 
-    field = CharField(max_length=128, widget=CharsLeftArea(soft_limit=True))
-
-The soft limit relies on the field's ``max_length`` to reject text that is
-too long. A project template overriding ``charsleft_widget/textarea.html``
-should read the limit from ``widget.maxlength``, which the soft limit keeps,
-rather than from ``widget.attrs.maxlength``, which it removes.
+Widgets added after the page loaded, such as rows added in a Django admin
+inline, count without extra code. A page that sets a field's value from a
+script calls ``window.charsleft(element)`` to update the counters inside
+``element``.
 
 Please see ``example`` application. This application is used to
 manually test the functionalities of this package. This also serves as

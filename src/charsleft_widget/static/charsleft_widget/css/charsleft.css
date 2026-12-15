@@ -1,13 +1,10 @@
-.charsleft {
-  position: relative;
-}
-
 .charsleft .count {
   display: block;
+  margin-top: 0.25rem;
   font-weight: bold;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .charsleft.charsleft-overflow .count {
-  color: #ba2121;
+  color: var(--error-fg, #ba2121);
 }
