@@ -15,6 +15,9 @@ Unreleased
   template overriding ``charsleft_widget/textarea.html`` must read the limit
   from ``widget.maxlength``: ``widget.attrs.maxlength`` is no longer set, and
   an empty ``data-maxlength`` leaves the counter without updates.
+* Fixed the counter not updating on any widget of the page when a field
+  name, for example through a form prefix, contains a quote or a backslash:
+  the script threw on the first such widget and bound none of the rest.
 * With ``DEBUG = True`` the widget's form media now loads the readable
   ``charsleft.js`` and ``charsleft.css`` instead of the minified files, which
   are still used otherwise. The bundled ``charsleft_widget_js.html`` and

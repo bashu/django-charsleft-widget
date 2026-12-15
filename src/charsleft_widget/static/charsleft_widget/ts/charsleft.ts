@@ -45,7 +45,10 @@ interface Window {
             if (Number.isNaN(maxlength)) {
                 return;
             }
-            const field = container.querySelector<HTMLTextAreaElement>(`textarea[name='${name}']`);
+            // Compare the property rather than build a selector from the name:
+            // a quote or backslash in a form prefix would break the selector.
+            const field = Array.from(container.querySelectorAll("textarea"))
+                .find((textarea) => textarea.name === name);
             if (!field) {
                 return;
             }
