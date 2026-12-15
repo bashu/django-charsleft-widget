@@ -27,20 +27,6 @@ class CharsLeftArea(MediaMixin, forms.Textarea):
 
     template_name = "charsleft_widget/textarea.html"
 
-    def __init__(
-        self,
-        attrs: dict[str, Any] | None = None,
-        *,
-        soft_limit: bool = False,
-    ) -> None:
-        """With ``soft_limit``, render the textarea without ``maxlength``.
-
-        The browser then lets the user type past the limit; the counter goes
-        negative, and the form field's ``max_length`` rejects the text on submit.
-        """
-        super().__init__(attrs)
-        self.soft_limit = soft_limit
-
     def value_from_datadict(
         self,
         data: Mapping[str, Any],
@@ -65,8 +51,10 @@ class CharsLeftArea(MediaMixin, forms.Textarea):
     ) -> dict[str, Any]:
         """Add ``widget.maxlength``, ``chars_left`` and ``counter_id`` to the context.
 
-        ``maxlength`` is the limit as an integer, or ``None`` without one; with
-        ``soft_limit`` it is also removed from the textarea's attributes.
+        ``maxlength`` is the limit as an integer, or ``None`` without one. It is
+        removed from the textarea's attributes, so the browser lets the user type
+        past the limit; the counter goes negative, and the form field's
+        ``max_length`` rejects the text on submit.
         ``chars_left`` is the number of characters left before the limit, or
         ``None`` without a limit. ``counter_id`` is the counter element's id,
         which the textarea's ``aria-describedby`` points to, or ``None`` without
@@ -76,12 +64,10 @@ class CharsLeftArea(MediaMixin, forms.Textarea):
         widget = context["widget"]
         widget_attrs = widget["attrs"]
 
-        maxlength = widget_attrs.get("maxlength")
+        # Only this render's attributes: self.attrs stays as it is.
+        maxlength = widget_attrs.pop("maxlength", None)
         if maxlength is not None:
             maxlength = int(maxlength)
-            if self.soft_limit:
-                # Only this render's attributes: self.attrs stays as it is.
-                del widget_attrs["maxlength"]
         widget["maxlength"] = maxlength
 
         # len() counts code points, like Django's max_length validation does; a line

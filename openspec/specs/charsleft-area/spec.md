@@ -81,7 +81,7 @@ holding the textarea Django renders for the field and a `count` element whose
 
 #### Scenario: Field with a value
 - **WHEN** the widget is rendered with name `field`, value `test`, id `id_field` and `maxlength` 10
-- **THEN** the output is a `charsleft` container with `data-charsleft-field="field"` and `data-maxlength="10"`, holding `<textarea name="field" cols="40" rows="10" id="id_field" maxlength="10" aria-describedby="id_field_charsleft">test</textarea>` followed by a `count` element with `id="id_field_charsleft"` and the content `<span class="current">6</span> characters remaining`
+- **THEN** the output is a `charsleft` container with `data-charsleft-field="field"` and `data-maxlength="10"`, holding `<textarea name="field" cols="40" rows="10" id="id_field" aria-describedby="id_field_charsleft">test</textarea>` (no `maxlength` attribute) followed by a `count` element with `id="id_field_charsleft"` and the content `<span class="current">6</span> characters remaining`
 
 #### Scenario: Value with HTML
 - **WHEN** the widget is rendered with value `<b>` and `maxlength` 10
@@ -115,8 +115,8 @@ project's `FORM_RENDERER` when none is given, including the wrapper template.
 ### Requirement: Overridable template context
 The wrapper template `charsleft_widget/textarea.html` SHALL receive Django's
 standard widget context (`widget` with `name`, `value`, `attrs` and
-`template_name`), plus `widget.maxlength`: the limit as an integer, or `None`
-when there is no `maxlength`, in both the default and the soft-limit mode;
+`template_name`, where `attrs` has no `maxlength`), plus `widget.maxlength`:
+the limit as an integer, or `None` when there is no `maxlength`;
 `widget.chars_left`: the characters left as an integer, or `None` when there
 is no `maxlength`; and `widget.counter_id`: the counter's id, or `None` when
 there is no `maxlength` or no `id`.
@@ -124,6 +124,10 @@ there is no `maxlength` or no `id`.
 #### Scenario: Override renders from context
 - **WHEN** an overriding template renders `widget.name`, `widget.value`, `widget.chars_left`, `widget.counter_id` and `widget.maxlength` for name `field`, value `test`, id `id_field` and `maxlength` 10
 - **THEN** they hold `field`, `test`, `6`, `id_field_charsleft` and `10`
+
+#### Scenario: No maxlength in the attributes
+- **WHEN** an overriding template renders `widget.attrs.maxlength` for a widget with `maxlength` 10
+- **THEN** it renders nothing
 
 ### Requirement: No static storage access on import
 Importing the package and loading the Django app SHALL NOT access static files
@@ -197,27 +201,26 @@ but submits it as `\r\n`.
 - **WHEN** the widget is rendered with value `ab\r\ncd` and `maxlength` 10
 - **THEN** the rendered counter shows 5
 
-### Requirement: Soft limit option
-The widget SHALL accept a keyword-only `soft_limit` argument, `False` by
-default. With `soft_limit=True` and a `maxlength`, the textarea SHALL be
-rendered without the `maxlength` attribute, so the browser does not stop
-input at the limit, while the container keeps `data-maxlength` and the
-counter, over-limit indication and counter link behave as with the default.
-Rejecting text over the limit is left to the form field's validation.
-
-#### Scenario: Soft limit rendering
-- **WHEN** the widget is created with `soft_limit=True` and rendered with name `field`, value `test`, id `id_field` and `maxlength` 10
-- **THEN** the output is a `charsleft` container with `data-charsleft-field="field"` and `data-maxlength="10"`, holding `<textarea name="field" cols="40" rows="10" id="id_field" aria-describedby="id_field_charsleft">test</textarea>` (no `maxlength` attribute) followed by a `count` element with `id="id_field_charsleft"` and the content `<span class="current">6</span> characters remaining`
-
-#### Scenario: Soft limit with text over the limit
-- **WHEN** the widget is created with `soft_limit=True` and rendered with a 12-character value and `maxlength` 10
-- **THEN** the textarea has no `maxlength` attribute
-- **AND** the counter shows -2 and the container has the `charsleft-overflow` class
+### Requirement: No browser input limit
+The rendered textarea SHALL NOT carry a `maxlength` attribute, so the browser
+neither stops input nor cuts pasted text at the limit. The limit SHALL only be
+shown by the counter and the over-limit indication; rejecting text over the
+limit is left to the form field's validation, and a limit given only through
+the widget's attributes is not enforced.
 
 #### Scenario: Typing past the limit
-- **WHEN** the user types into a soft-limit field that is already at its limit of 10 characters
+- **WHEN** the user types into a field with `maxlength` 10 that already holds 10 characters
 - **THEN** the browser accepts the character, the counter shows -1 and the container has the `charsleft-overflow` class
 
-#### Scenario: Default keeps the browser limit
-- **WHEN** the widget is created without arguments and rendered with `maxlength` 10
-- **THEN** the textarea has `maxlength="10"`
+#### Scenario: Pasting text longer than the limit
+- **WHEN** the user pastes 15 characters into an empty field with `maxlength` 10
+- **THEN** the field holds all 15 characters and the counter shows -5
+
+#### Scenario: Over-limit text rejected on submit
+- **WHEN** a form field with `max_length` 10 using the widget receives a 12-character value
+- **THEN** the form reports that the value has 12 characters
+
+#### Scenario: Widget's own attributes kept
+- **WHEN** the widget is created with `attrs={"maxlength": 10}` and rendered
+- **THEN** the rendered textarea has no `maxlength` attribute
+- **AND** the widget's `attrs` still hold `maxlength` 10

@@ -4,6 +4,17 @@ Changes
 Unreleased
 ~~~~~~~~~~
 
+* **Backwards incompatible**: the ``soft_limit`` option is gone and its
+  behaviour is now the only one: the textarea is always rendered without
+  ``maxlength``, so the browser no longer stops input or cuts pasted text at
+  the limit. The counter goes negative and the field's ``max_length``
+  rejects the text on submit. ``CharsLeftArea(soft_limit=True)`` now raises
+  ``TypeError``: drop the argument. A limit given only through
+  ``attrs={"maxlength": ...}``, without ``max_length`` on the form field, is
+  no longer enforced by the browser, so nothing enforces it. A project
+  template overriding ``charsleft_widget/textarea.html`` must read the limit
+  from ``widget.maxlength``: ``widget.attrs.maxlength`` is no longer set, and
+  an empty ``data-maxlength`` leaves the counter without updates.
 * With ``DEBUG = True`` the widget's form media now loads the readable
   ``charsleft.js`` and ``charsleft.css`` instead of the minified files, which
   are still used otherwise. The bundled ``charsleft_widget_js.html`` and

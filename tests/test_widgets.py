@@ -68,44 +68,18 @@ def test_render(
     assertHTMLEqual(
         html,
         f'<div class="{expected_class}" data-charsleft-field="field" data-maxlength="{maxlength}">'  # noqa: E501
-        f'<textarea name="field" cols="40" rows="10" id="id_field" maxlength="{maxlength}" aria-describedby="id_field_charsleft">\n{expected_content}</textarea>'  # noqa: E501
+        f'<textarea name="field" cols="40" rows="10" id="id_field" aria-describedby="id_field_charsleft">\n{expected_content}</textarea>'  # noqa: E501
         f'<span class="count" id="id_field_charsleft"><span class="current">{expected_current}</span> characters remaining</span>'  # noqa: E501
         "</div>",
     )
 
 
-@pytest.mark.parametrize(
-    ("value", "expected_current", "expected_class"),
-    [
-        pytest.param("test", 6, "charsleft", id="value"),
-        pytest.param("x" * 12, -2, "charsleft charsleft-overflow", id="over-limit"),
-    ],
-)
-def test_render_soft_limit(
-    value: str,
-    expected_current: int,
-    expected_class: str,
-) -> None:
-    html = CharsLeftArea(soft_limit=True).render(
-        "field",
-        value,
-        {"id": "id_field", "maxlength": 10},
-    )
+def test_render_keeps_widget_attrs() -> None:
+    widget = CharsLeftArea({"maxlength": 10})
 
-    assertHTMLEqual(
-        html,
-        f'<div class="{expected_class}" data-charsleft-field="field" data-maxlength="10">'  # noqa: E501
-        f'<textarea name="field" cols="40" rows="10" id="id_field" aria-describedby="id_field_charsleft">\n{value}</textarea>'  # noqa: E501
-        f'<span class="count" id="id_field_charsleft"><span class="current">{expected_current}</span> characters remaining</span>'  # noqa: E501
-        "</div>",
-    )
+    html = widget.render("field", "test")
 
-
-def test_render_soft_limit_keeps_widget_attrs() -> None:
-    widget = CharsLeftArea({"maxlength": 10}, soft_limit=True)
-
-    widget.render("field", "test")
-
+    assert " maxlength=" not in html
     assert widget.attrs == {"cols": "40", "rows": "10", "maxlength": 10}
 
 
@@ -193,14 +167,14 @@ def test_render_uses_project_template_override(
     template_path = tmp_path / "charsleft_widget" / "textarea.html"
     template_path.parent.mkdir()
     template_path.write_text(
-        "{{ widget.name }}={{ widget.value }}/{{ widget.chars_left }}/{{ widget.counter_id }}/{{ widget.maxlength }}",  # noqa: E501
+        "{{ widget.name }}={{ widget.value }}/{{ widget.chars_left }}/{{ widget.counter_id }}/{{ widget.maxlength }}/{{ widget.attrs.maxlength }}",  # noqa: E501
     )
     settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
     settings.FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
     html = CharsLeftArea().render("field", "test", {"id": "id_field", "maxlength": 10})
 
-    assert html == "field=test/6/id_field_charsleft/10"
+    assert html == "field=test/6/id_field_charsleft/10/"
 
 
 class LimitForm(forms.Form):
