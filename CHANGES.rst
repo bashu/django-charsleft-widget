@@ -8,6 +8,11 @@ Unreleased
   ``charsleft.js`` and ``charsleft.css`` instead of the minified files, which
   are still used otherwise. The bundled ``charsleft_widget_js.html`` and
   ``charsleft_widget_css.html`` templates keep loading the minified files.
+* The over-limit counter colour now follows the Django admin's
+  ``--error-fg`` variable, so it stays readable in the admin's dark theme;
+  ``#ba2121`` is still used where the variable is not defined. The counter's
+  font size is now ``0.8125rem`` instead of ``13px``, so it follows the
+  user's font size setting, and it gets a small gap below the textarea.
 
 4.0.0 (2026-12-02)
 ~~~~~~~~~~~~~~~~~~
