@@ -86,11 +86,6 @@ enforced.
 A project template overriding ``charsleft_widget/textarea.html`` reads the
 limit from ``widget.maxlength``; ``widget.attrs`` has no ``maxlength``.
 
-Widgets added after the page loaded, such as rows added in a Django admin
-inline, count without extra code. A page that sets a field's value from a
-script calls ``window.charsleft(element)`` to update the counters inside
-``element``.
-
 Please see ``example`` application. This application is used to
 manually test the functionalities of this package. This also serves as
 a good example.

@@ -4,7 +4,7 @@ requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 
 [project]
 name = "django-charsleft-widget"
-version = "5.0.0"
+version = "5.0.1"
 description = "Custom widget that limits the number of characters that can be entered in a textarea field"
 license = "BSD-3-Clause"
 license-files = [ "LICENSE" ]
@@ -149,6 +149,10 @@ lint.isort.sections.django = [ "django" ]
 # ==== pyproject-fmt ====
 [tool.pyproject-fmt]
 keep_full_version = true
+
+# ==== bandit ====
+[tool.bandit]
+exclude_dirs = [ "example", "tests" ]
 
 # ==== mypy ====
 [tool.mypy]

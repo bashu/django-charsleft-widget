@@ -1,39 +1,33 @@
 <!DOCTYPE html>
 {% load i18n %}
 
-<!--[if lt IE 7]>      <html lang="{{ LANGUAGE_CODE }}" class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html lang="{{ LANGUAGE_CODE }}" class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html lang="{{ LANGUAGE_CODE }}" class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]><!-->
-<html lang="{{ LANGUAGE_CODE }}" class="no-js">
-  <!--<![endif]-->
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>django-charsleft-widget</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     {% block extra_head_base %}
       {% block extra_head %}
       {% endblock extra_head %}
     {% endblock extra_head_base %}
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
   </head>
-  <body class="{% block body_class %}{% endblock %}">
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased {% block body_class %}{% endblock %}">
     <noscript>
-      <div class="noscript text-center alert alert-danger">
-        {% blocktrans %}For full functionality of this site it is necessary to enable JavaScript. Here are the <a class="alert-link" href="http://www.enable-javascript.com/" target="_blank"> instructions how to enable JavaScript in your web browser</a>.{% endblocktrans %}
+      <div class="bg-red-50 px-4 py-3 text-center text-sm text-red-800">
+        {% blocktrans %}For full functionality of this site it is necessary to enable JavaScript. Here are the <a class="font-medium underline" href="http://www.enable-javascript.com/" target="_blank"> instructions how to enable JavaScript in your web browser</a>.{% endblocktrans %}
       </div>
     </noscript>
     {% block body %}
-      <header>
+      <header class="border-b border-slate-200 bg-white">
         {% block header %}{% endblock %}
       </header>
-      <section id="content" class="container" role="main">
-        <div class="row">
-          {% block content_outer %}
-            {% block content %}{% endblock %}
-          {% endblock content_outer %}
-        </div>
-      </section>
-      <footer>
+      <main id="content" class="mx-auto max-w-2xl px-4 py-10">
+        {% block content_outer %}
+          {% block content %}{% endblock %}
+        {% endblock content_outer %}
+      </main>
+      <footer class="mx-auto max-w-2xl px-4 pb-10 text-sm text-slate-500">
         {% block footer %}{% endblock %}
       </footer>
       {% block extra_body_base %}
