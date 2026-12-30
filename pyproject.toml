@@ -42,7 +42,7 @@ dev = [
   "coverage==7.18.0",
   "django-stubs[compatible-mypy]==6.1.4",
   "django-upgrade==1.33.0",
-  "djlint==1.54.16",
+  "djlint==1.54.18",
   "mypy==2.5.0",
   "pre-commit==4.7.0",
   "pytest==9.2.0",
