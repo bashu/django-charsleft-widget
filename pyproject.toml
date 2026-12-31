@@ -5,7 +5,7 @@ requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 [project]
 name = "django-charsleft-widget"
 version = "5.0.2"
-description = "Custom widget that limits the number of characters that can be entered in a textarea field"
+description = "Custom textarea widget that shows how many characters are left"
 license = "BSD-3-Clause"
 license-files = [ "LICENSE" ]
 authors = [ { name = "Basil Shubin", email = "basil.shubin@gmail.com" } ]

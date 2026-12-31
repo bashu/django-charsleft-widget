@@ -5,7 +5,7 @@
 [![Django versions](https://img.shields.io/pypi/djversions/django-charsleft-widget.svg)](https://pypi.python.org/pypi/django-charsleft-widget/)
 [![Tests](https://github.com/bashu/django-charsleft-widget/actions/workflows/test.yml/badge.svg)](https://github.com/bashu/django-charsleft-widget/actions/workflows/test.yml)
 
-django-charsleft-widget is a custom widget that limits the number of characters that can be entered in a textarea field.
+django-charsleft-widget is a Django textarea widget that shows how many characters are left.
 
 <p align="center">
     <img src="https://raw.githubusercontent.com/bashu/django-charsleft-widget/develop/showcase.gif">
@@ -55,13 +55,13 @@ All you need now is to import `CharsLeftArea` class and override
 field's widget, for example:
 
 ```python
-from django.forms.fields import CharField
+from django import forms
 
 from charsleft_widget import CharsLeftArea
 
 
 class Form(forms.Form):
-    field = CharField(max_length=128, widget=CharsLeftArea)
+    field = forms.CharField(max_length=128, widget=CharsLeftArea)
 ```
 
 The textarea is rendered without the `maxlength` attribute, so the browser
