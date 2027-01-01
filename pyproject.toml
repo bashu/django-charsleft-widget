@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "hatchling.build"
-requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
+requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.33.0" ]
 
 [project]
 name = "django-charsleft-widget"
